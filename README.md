@@ -45,3 +45,12 @@ main.c:21:12: warning: ‘%s’ directive argument is null [-Wformat-overflow=]
    21 |  ret_std = printf("System: %s\n", (char *)NULL);
       |            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ft_printf % 
+
+
+
+
+ft_printf % gcc *.c -o test
+main.c: In function ‘main’:
+main.c:21:12: warning: ‘%s’ directive argument is null [-Wformat-overflow=]
+   21 |  ret_std = printf("System: %s\n", (char *)NULL);
+      |            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
