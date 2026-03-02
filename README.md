@@ -1,125 +1,54 @@
+
+*This project has been created as part of the 42 curriculum by abaklout*
+
+##Description
+
+The goal of this project is to recode the famous C library function printf(). This exercise provides a hands-on introduction to variadic functions in C, allowing a function to accept a variable number of arguments
+The project is considered of moderate difficulty and focuses on producing well-structured, extensible code that can later be integrated into a student's personal libft.
+Supported Conversions
+My implementation handles the following mandatory specifiers:
+
+Specifier,  Description
+   %c       ,Prints a single character.
+   %s       ,Prints a string.
+   %p       ,Prints a void pointer in hexadecimal format.
+   %d       ,Prints a decimal (base 10) number.
+   %i       ,Prints an integer in base 10.
+   %u       ,Prints an unsigned decimal (base 10) number.
+   %x       ,Prints a number in hexadecimal (base 16) lowercase format.
+   %X       ,Prints a number in hexadecimal (base 16) uppercase format.
+   %%       ,Prints a percent sign.
+
+   ---
+
+##Instructions
+
+###Compilation
+The library is compiled into libftprintf.a at the root of the repository using the ar command.
+To compile the library, run:
+```bash
+make
+```
+###Makefile Rules
+all: Compiles the library.
+clean: Removes object files.
+fclean: Removes object files and the compiled library.
+re: Recompiles the entire project.
+
+###Usage
+
+To use ft_printf in your own C project, include the header and link the library during compilation:
 #include "ft_printf.h"
 
-static int	ft_handle_specifier(va_list args, char specifier)
-{
-	if (specifier == 'c')
-		return (ft_putchar(va_arg(args, int)));
-	if (specifier == 's')
-		return (ft_putstr(va_arg(args, char *)));
-	if (specifier == 'p')
-		return (ft_putptr((unsigned long long)va_arg(args, void *)));
-	if (specifier == 'd' || specifier == 'i')
-		return (ft_putnbr(va_arg(args, int)));
-	if (specifier == 'u')
-		return (ft_putunsigned(va_arg(args, unsigned int)));
-	if (specifier == 'x')
-		return (ft_puthex(va_arg(args, unsigned int), "0123456789abcdef"));
-	if (specifier == 'X')
-		return (ft_puthex(va_arg(args, unsigned int), "0123456789ABCDEF"));
-	if (specifier == '%')
-		return (ft_putchar('%'));
-	return (0);
-}
+###Algorithm and Data Structures
 
-int	ft_printf(const char *str, ...)
-{
-	va_list	args;
-	int		i;
-	int		length;
-	int		temp;
+To handle the variable number of arguments, I utilized the stdarg.h library and its associated macros: va_start, va_arg, and va_end
 
-if (!str)
-		return (-1);
-	i = 0;
-	length = 0;
-	va_start(args, str);
-	while (str[i])
-	{
-		if (str[i] == '%' && !str[i + 1])
-		{
-			va_end(args);
-			return (-1);
-		}
-		if (str[i] == '%' && str[i + 1])
-		{
-			temp = ft_handle_specifier(args, str[++i]);
-			if (temp == -1)
-			{
-				va_end(args);
-				return (-1);
-			}
-			length += temp;
-		}
-		else if (str[i] != '%')
-		{
-			temp = ft_putchar(str[i]);
-			if (temp == -1)
-			{
-				va_end(args);
-				return (-1);
-			}
-			length += temp;
-		}
-		i++;
-	}
-	va_end(args);
-	return (length);	
-}
+The logic follows a three-step process:
+Parsing: The function iterates through the format string. Characters are printed directly via write until a % is encountered.
+Dispatching: Once a % is found, the next character is passed to a "specifier handler" function (like the one we refactored earlier).
+Execution: Based on the specifier, va_arg retrieves the next argument from the stack, converts it to the correct string format, and prints it while keeping track of the total byte count.
+---
+##Resources
 
-
-
-
-
-
-
-
-
-
-
-#include "ft_printf.h"
-#include <stdio.h>
-
-int	main(void)
-{
-	int	ret_custom;
-	int	ret_std;
-
-	printf("--- Testing Character (%%c) ---\n");
-	ret_custom = ft_printf("Custom: %c\n", 'A');
-	ret_std = printf("System: %c\n", 'A');
-	printf("Returns -> Custom: %d | System: %d\n\n", ret_custom, ret_std);
-
-	printf("--- Testing String (%%s) ---\n");
-	ret_custom = ft_printf("Custom: %s\n", "Hello World");
-	ret_std = printf("System: %s\n", "Hello World");
-	printf("Returns -> Custom: %d | System: %d\n\n", ret_custom, ret_std);
-
-	printf("--- Testing NULL String ---\n");
-	char *test_null = NULL;
-	ret_custom = ft_printf("Custom: %s\n", test_null);
-	ret_std = printf("System: %s\n", test_null);
-	printf("Returns -> Custom: %d | System: %d\n\n", ret_custom, ret_std);
-
-	printf("--- Testing Integer (%%d / %%i) ---\n");
-	ret_custom = ft_printf("Custom: %d | %i\n", -2147483648, 42);
-	ret_std = printf("System: %ld | %i\n", -2147483648L, 42);
-	printf("Returns -> Custom: %d | System: %d\n\n", ret_custom, ret_std);
-
-	printf("--- Testing Hex (%%x / %%X) ---\n");
-	ret_custom = ft_printf("Custom: %x | %X\n", 255, 255);
-	ret_std = printf("System: %x | %X\n", 255, 255);
-	printf("Returns -> Custom: %d | System: %d\n\n", ret_custom, ret_std);
-
-	printf("--- Testing Pointer (%%p) ---\n");
-	int a = 42;
-	ret_custom = ft_printf("Custom: %p\n", &a);
-	ret_std = printf("System: %p\n", &a);
-	printf("Returns -> Custom: %d | System: %d\n\n", ret_custom, ret_std);
-
-	printf("--- Testing Percent (%%%%) ---\n");
-	ret_custom = ft_printf("Custom: %%\n");
-	ret_std = printf("System: %%\n");
-	printf("Returns -> Custom: %d | System: %d\n", ret_custom, ret_std);
-
-	return (0);
-}
+C Documentation: Man pages for printf(3) and stdarg(3).
