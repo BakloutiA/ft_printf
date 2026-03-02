@@ -1,4 +1,5 @@
 #include "ft_printf.h"
+// #include <stdio.h>
 
 static int	ft_specifier(va_list list, char specifier)
 {
@@ -26,7 +27,6 @@ int	ft_printf(const char *str, ...)
 	va_list	list;
 	int		i;
 	int		len;
-	int		temp;
 
 	if (!str)
 		return (-1);
@@ -36,14 +36,9 @@ int	ft_printf(const char *str, ...)
 	while (str[i])
 	{
 		if (str[i] == '%' && str[i + 1])
-			temp = ft_specifier(list, str[++i]);
-		else if (str[i] == '%' && !str[i + 1])
-			return (va_end(list), -1);
-		else
-			temp = ft_putchar(str[i]);
-		if (temp == -1)
-			return (va_end(list), -1);
-		len += temp;
+			len += ft_specifier(list, str[++i]);
+		else if (str[i] != '%')
+			len += ft_putchar(str[i]);
 		i++;
 	}
 	return (va_end(list), len);
@@ -120,4 +115,5 @@ int	ft_printf(const char *str, ...)
 		// 	va_end(list);
 		// 	return (-1);
 		// }
+
 
