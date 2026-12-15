@@ -1,0 +1,7 @@
+*.o
+*.a
+test_printf
+a.out
+*.dSYM/
+.vscode/
+.DS_Store

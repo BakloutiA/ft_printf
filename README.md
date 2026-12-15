@@ -1,54 +1,81 @@
+*This project has been created as part of the 42 curriculum by abaklout.*
 
-*This project has been created as part of the 42 curriculum by abaklout*
+# ft_printf
 
-##Description
+## Description
 
-The goal of this project is to recode the famous C library function printf(). This exercise provides a hands-on introduction to variadic functions in C, allowing a function to accept a variable number of arguments
-The project is considered of moderate difficulty and focuses on producing well-structured, extensible code that can later be integrated into a student's personal libft.
-Supported Conversions
-My implementation handles the following mandatory specifiers:
+`ft_printf` is a re-implementation of the C library function `printf`. It
+takes a format string and a variable number of arguments, writes the formatted
+text to standard output and returns the number of characters written.
 
-Specifier,  Description
-   %c       ,Prints a single character.
-   %s       ,Prints a string.
-   %p       ,Prints a void pointer in hexadecimal format.
-   %d       ,Prints a decimal (base 10) number.
-   %i       ,Prints an integer in base 10.
-   %u       ,Prints an unsigned decimal (base 10) number.
-   %x       ,Prints a number in hexadecimal (base 16) lowercase format.
-   %X       ,Prints a number in hexadecimal (base 16) uppercase format.
-   %%       ,Prints a percent sign.
+The project is an introduction to variadic functions (`stdarg.h`) and to
+writing a small, extensible library: it builds into `libftprintf.a`.
 
-   ---
+## Supported conversions
 
-##Instructions
+| Specifier | Output |
+|-----------|--------|
+| `%c` | a single character |
+| `%s` | a string (`(null)` for a null pointer) |
+| `%p` | a pointer in hexadecimal (`(nil)` for a null pointer) |
+| `%d`, `%i` | a signed decimal integer |
+| `%u` | an unsigned decimal integer |
+| `%x` | an unsigned integer in lowercase hexadecimal |
+| `%X` | an unsigned integer in uppercase hexadecimal |
+| `%%` | a percent sign |
 
-###Compilation
-The library is compiled into libftprintf.a at the root of the repository using the ar command.
-To compile the library, run:
+A format that ends with a lone `%` returns `-1`, like the standard `printf`.
+
+## Files
+
+| File | Content |
+|------|---------|
+| `ft_printf.c` | `ft_printf` and the conversion dispatcher |
+| `ft_putchar.c`, `ft_putstr.c` | characters and strings |
+| `ft_putnbr.c`, `ft_putunsigned.c` | signed and unsigned decimals |
+| `ft_puthex.c`, `ft_putptr.c` | hexadecimal and pointers |
+| `ft_printf.h` | prototypes |
+| `tests/main.c` | comparison against the standard `printf` |
+
+## Algorithm
+
+1. Walk through the format string. Ordinary characters are written directly.
+2. On `%`, read the next character and pass it to `ft_specifier`, which takes
+   the matching argument with `va_arg` and calls the right printing function.
+3. Every printing function returns the number of bytes it wrote, and
+   `ft_printf` adds them up for its return value.
+
+Numbers are printed recursively, one digit at a time, so no buffer or
+allocation is needed. Signed numbers are widened to `long` first, which makes
+`INT_MIN` safe to negate.
+
+## Instructions
+
 ```bash
-make
+make          # builds libftprintf.a
+make clean    # remove object files
+make fclean   # remove object files and the library
+make re       # rebuild from scratch
+make test     # run tests/main.c, which compares with the standard printf
 ```
-###Makefile Rules
-all: Compiles the library.
-clean: Removes object files.
-fclean: Removes object files and the compiled library.
-re: Recompiles the entire project.
 
-###Usage
+Use it in your own program:
 
-To use ft_printf in your own C project, include the header and link the library during compilation:
+```c
 #include "ft_printf.h"
 
-###Algorithm and Data Structures
+int main(void)
+{
+    ft_printf("Hello %s, you are %d years old\n", "world", 42);
+    return (0);
+}
+```
 
-To handle the variable number of arguments, I utilized the stdarg.h library and its associated macros: va_start, va_arg, and va_end
+```bash
+cc -Wall -Wextra -Werror main.c libftprintf.a -I. -o app
+```
 
-The logic follows a three-step process:
-Parsing: The function iterates through the format string. Characters are printed directly via write until a % is encountered.
-Dispatching: Once a % is found, the next character is passed to a "specifier handler" function (like the one we refactored earlier).
-Execution: Based on the specifier, va_arg retrieves the next argument from the stack, converts it to the correct string format, and prints it while keeping track of the total byte count.
----
-##Resources
+## Resources
 
-C Documentation: Man pages for printf(3) and stdarg(3).
+- `man 3 printf`, `man 3 stdarg`
+- [Variadic functions in C](https://en.cppreference.com/w/c/variadic)
